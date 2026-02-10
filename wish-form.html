@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>填写心愿 - 心愿收集</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF6B98',
+            secondary: '#6BB6FF',
+            accent: '#FFD166',
+            light: '#FFF5F8',
+            dark: '#4A4A4A'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 15px rgba(0, 0, 0, 0.05)',
+            'hover': '0 8px 25px rgba(0, 0, 0, 0.1)',
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #FF6B98 0%, #6BB6FF 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+      .btn-primary {
+        @apply bg-primary text-white font-medium py-2 px-4 rounded-full shadow-md hover:bg-opacity-90 transition-all duration-300;
+      }
+      .btn-secondary {
+        @apply bg-secondary text-white font-medium py-2 px-4 rounded-full shadow-md hover:bg-opacity-90 transition-all duration-300;
+      }
+      .btn-outline {
+        @apply border border-primary text-primary font-medium py-2 px-4 rounded-full hover:bg-primary hover:text-white transition-all duration-300;
+      }
+      .input-field {
+        @apply w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+      }
+      .card {
+        @apply bg-white rounded-xl shadow-card p-5 card-hover;
+      }
+      .badge {
+        @apply text-xs px-2 py-1 rounded-full;
+      }
+      .badge-success {
+        @apply bg-green-100 text-green-600;
+      }
+      .badge-warning {
+        @apply bg-yellow-100 text-yellow-600;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light min-h-screen">
+  <!-- 顶部导航栏 -->
+  <header class="gradient-bg text-white p-4 shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+      <div class="flex items-center">
+        <button id="backBtn" class="mr-4">
+          <i class="fa fa-arrow-left"></i>
+        </button>
+        <h1 class="text-xl font-bold">填写心愿</h1>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto p-4">
+    <!-- 姓名验证表单 -->
+    <section id="nameVerification" class="mt-6">
+      <div class="card max-w-md mx-auto">
+        <div class="text-center mb-6">
+          <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/96f99e8eedea46ef8d239e98642c633a~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260210182604083FF33003BCCC28CF4B&rrcfp=f06b921b&x-expires=1773311198&x-signature=sFNoxgPk%2BFhUSNZLE39ITt7o120%3D" alt="心愿收集" class="w-24 h-24 mx-auto mb-4">
+          <h2 id="projectName" class="text-xl font-bold text-dark">生日心愿收集</h2>
+          <p class="text-gray-500 text-sm mt-2">请输入您的姓名以验证身份</p>
+        </div>
+        
+        <form id="nameForm">
+          <div class="mb-4">
+            <label for="nameInput" class="block text-gray-700 font-medium mb-2">姓名</label>
+            <input type="text" id="nameInput" class="input-field" placeholder="请输入您的姓名" required>
+          </div>
+          
+          <div class="mt-6">
+            <button type="submit" class="btn-primary w-full">验证身份</button>
+          </div>
+        </form>
+        
+        <div class="mt-4 text-center text-sm text-gray-500">
+          <p>注意：请输入创建者提供的名单中的姓名</p>
+          <p>每人只能填写一个姓名的心愿</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 心愿填写表单 -->
+    <section id="wishFormSection" class="mt-6 hidden">
+      <div class="card max-w-md mx-auto">
+        <div class="mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <h2 id="participantName" class="text-lg font-bold text-dark">张三</h2>
+            <span id="priceLimitBadge" class="badge bg-secondary bg-opacity-20 text-secondary">价位限制：¥200</span>
+          </div>
+          
+          <div class="flex items-center text-sm text-gray-500 mb-4">
+            <i class="fa fa-clock-o mr-1"></i>
+            <span id="deadlineText">截止时间：2026-03-15 23:59</span>
+          </div>
+          
+          <form id="wishForm">
+            <div class="mb-4">
+              <label for="wishInput" class="block text-gray-700 font-medium mb-2">请填写您的心愿</label>
+              <textarea id="wishInput" class="input-field" rows="4" placeholder="请描述您想要的礼物，不要超过价位限制哦~" required></textarea>
+            </div>
+            
+            <div class="mt-6">
+              <button type="submit" id="submitWishBtn" class="btn-primary w-full">提交心愿</button>
+            </div>
+          </form>
+        </div>
+        
+        <div id="editWishSection" class="hidden">
+          <div class="p-4 bg-yellow-50 rounded-lg mb-4">
+            <div class="flex items-start">
+              <i class="fa fa-info-circle text-yellow-500 mt-1 mr-2"></i>
+              <div>
+                <p class="text-sm text-yellow-700">您已经提交过心愿，可以修改后重新提交</p>
+                <p id="currentWishText" class="text-sm text-gray-600 mt-1">当前心愿：想要一本编程书籍</p>
+              </div>
+            </div>
+          </div>
+          
+          <button id="editWishBtn" class="btn-outline w-full">修改心愿</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 提交成功页面 -->
+    <section id="successSection" class="mt-6 hidden">
+      <div class="card max-w-md mx-auto text-center">
+        <div class="mb-6">
+          <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-check text-green-500 text-3xl"></i>
+          </div>
+          
+          <h2 class="text-xl font-bold text-dark">心愿提交成功！</h2>
+          <p class="text-gray-500 mt-2">感谢您的参与，心愿已成功提交</p>
+        </div>
+        
+        <div class="mt-6">
+          <button id="backToHomeBtn" class="btn-primary w-full mb-3">返回首页</button>
+          <button id="modifyWishBtn" class="btn-outline w-full">修改心愿</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 提示模态框 -->
+  <div id="alertModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm mx-4 text-center">
+      <div id="alertIcon" class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+        <i class="fa fa-exclamation-triangle text-red-500 text-2xl"></i>
+      </div>
+      
+      <h3 id="alertTitle" class="text-lg font-bold text-dark mb-2">提示</h3>
+      <p id="alertMessage" class="text-gray-500 mb-6">您输入的姓名不在名单中，请检查后重新输入</p>
+      
+      <button id="closeAlertBtn" class="btn-primary w-full">确定</button>
+    </div>
+  </div>
+
+  <script>
+    // 模拟数据存储
+    let projects = [
+      {
+        id: '1',
+        name: '生日心愿收集',
+        creator: 'user1',
+        createdAt: new Date('2026-02-01'),
+        deadline: new Date('2026-03-15T23:59:59'),
+        participants: [
+          { id: 'p1', name: '张三', priceLimit: 200, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p2', name: '李四', priceLimit: 200, wish: '想要一本编程书籍', submitted: true, submittedBy: 'user2', submittedAt: new Date('2026-02-10') },
+          { id: 'p3', name: '王五', priceLimit: 200, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p4', name: '赵六', priceLimit: 200, wish: '想要一个新耳机', submitted: true, submittedBy: 'user3', submittedAt: new Date('2026-02-11') },
+          { id: 'p5', name: '钱七', priceLimit: 200, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p6', name: '孙八', priceLimit: 200, wish: '想要一张电影票', submitted: true, submittedBy: 'user4', submittedAt: new Date('2026-02-12') },
+          { id: 'p7', name: '周九', priceLimit: 200, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p8', name: '吴十', priceLimit: 200, wish: '', submitted: false, submittedBy: '', submittedAt: null }
+        ],
+        sharedUrl: '#'
+      },
+      {
+        id: '2',
+        name: '圣诞节礼物交换',
+        creator: 'user1',
+        createdAt: new Date('2026-02-05'),
+        deadline: new Date('2026-12-20T23:59:59'),
+        participants: [
+          { id: 'p9', name: '小明', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p10', name: '小红', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p11', name: '小刚', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p12', name: '小丽', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p13', name: '小华', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p14', name: '小美', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p15', name: '小强', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p16', name: '小芳', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p17', name: '小伟', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p18', name: '小丽', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p19', name: '小杰', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null },
+          { id: 'p20', name: '小静', priceLimit: 300, wish: '', submitted: false, submittedBy: '', submittedAt: null }
+        ],
+        sharedUrl: '#'
+      }
+    ];
+
+    // 当前用户（模拟）
+    const currentUser = {
+      id: `user_${Date.now()}`,
+      name: '访客用户'
+    };
+
+    // 当前项目和参与者
+    let currentProject = null;
+    let currentParticipant = null;
+    let userSubmittedNames = [];
+
+    // DOM 元素
+    const backBtn = document.getElementById('backBtn');
+    const projectNameEl = document.getElementById('projectName');
+    const nameForm = document.getElementById('nameForm');
+    const nameInput = document.getElementById('nameInput');
+    const participantNameEl = document.getElementById('participantName');
+    const priceLimitBadgeEl = document.getElementById('priceLimitBadge');
+    const deadlineTextEl = document.getElementById('deadlineText');
+    const wishForm = document.getElementById('wishForm');
+    const wishInput = document.getElementById('wishInput');
+    const submitWishBtn = document.getElementById('submitWishBtn');
+    const editWishSection = document.getElementById('editWishSection');
+    const currentWishTextEl = document.getElementById('currentWishText');
+    const editWishBtn = document.getElementById('editWishBtn');
+    const backToHomeBtn = document.getElementById('backToHomeBtn');
+    const modifyWishBtn = document.getElementById('modifyWishBtn');
+    
+    const nameVerificationSection = document.getElementById('nameVerification');
+    const wishFormSection = document.getElementById('wishFormSection');
+    const successSection = document.getElementById('successSection');
+    
+    const alertModal = document.getElementById('alertModal');
+    const alertIcon = document.getElementById('alertIcon');
+    const alertTitle = document.getElementById('alertTitle');
+    const alertMessage = document.getElementById('alertMessage');
+    const closeAlertBtn = document.getElementById('closeAlertBtn');
+
+    // 获取URL参数
+    function getUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        projectId: params.get('projectId')
+      };
+    }
+
+    // 初始化页面
+    function initPage() {
+      const params = getUrlParams();
+      if (!params.projectId) {
+        showAlert('错误', '项目链接无效', 'error');
+        return;
+      }
+
+      // 查找项目
+      currentProject = projects.find(p => p.id === params.projectId);
+      if (!currentProject) {
+        showAlert('错误', '项目不存在', 'error');
+        return;
+      }
+
+      // 加载用户已提交的姓名
+      loadUserSubmittedNames();
+      
+      // 渲染项目信息
+      projectNameEl.textContent = currentProject.name;
+      
+      // 设置事件监听器
+      setupEventListeners();
+    }
+
+    // 设置事件监听器
+    function setupEventListeners() {
+      // 返回按钮点击事件
+      backBtn.addEventListener('click', () => {
+        if (confirm('确定要离开吗？未保存的内容将丢失')) {
+          window.location.href = 'index.html';
+        }
+      });
+      
+      // 姓名验证表单提交事件
+      nameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const name = nameInput.value.trim();
+        if (!name) {
+          showAlert('提示', '请输入姓名', 'warning');
+          return;
+        }
+        
+        // 检查项目是否已结束
+        if (new Date(currentProject.deadline) < new Date()) {
+          showAlert('提示', '项目已结束，无法填写心愿', 'warning');
+          return;
+        }
+        
+        // 检查用户是否已提交过其他姓名的心愿
+        if (userSubmittedNames.length > 0 && userSubmittedNames[0] !== name) {
+          showAlert('提示', '您已经填写过其他姓名的心愿，每人只能填写一个姓名', 'warning');
+          return;
+        }
+        
+        // 查找参与人员
+        const participant = currentProject.participants.find(p => p.name === name);
+        if (!participant) {
+          showAlert('提示', '您输入的姓名不在名单中，请检查后重新输入', 'warning');
+          return;
+        }
+        
+        // 检查该姓名是否已被其他人提交
+        if (participant.submitted && participant.submittedBy !== currentUser.id) {
+          showAlert('提示', '该姓名的心愿已被提交，请联系项目创建者', 'warning');
+          return;
+        }
+        
+        // 设置当前参与人员
+        currentParticipant = participant;
+        
+        // 显示心愿填写表单
+        nameVerificationSection.classList.add('hidden');
+        wishFormSection.classList.remove('hidden');
+        
+        // 渲染参与人员信息
+        participantNameEl.textContent = participant.name;
+        priceLimitBadgeEl.textContent = `价位限制：¥${participant.priceLimit}`;
+        deadlineTextEl.textContent = `截止时间：${formatDateTime(currentProject.deadline)}`;
+        
+        // 如果已经提交过心愿，显示编辑模式
+        if (participant.submitted) {
+          wishInput.value = participant.wish;
+          wishForm.classList.add('hidden');
+          editWishSection.classList.remove('hidden');
+          currentWishTextEl.textContent = `当前心愿：${participant.wish}`;
+        } else {
+          wishForm.classList.remove('hidden');
+          editWishSection.classList.add('hidden');
+          wishInput.value = '';
+        }
+      });
+      
+      // 心愿表单提交事件
+      wishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const wish = wishInput.value.trim();
+        if (!wish) {
+          showAlert('提示', '请填写您的心愿', 'warning');
+          return;
+        }
+        
+        // 检查项目是否已结束
+        if (new Date(currentProject.deadline) < new Date()) {
+          showAlert('提示', '项目已结束，无法提交心愿', 'warning');
+          return;
+        }
+        
+        // 更新心愿
+        currentParticipant.wish = wish;
+        currentParticipant.submitted = true;
+        currentParticipant.submittedBy = currentUser.id;
+        currentParticipant.submittedAt = new Date();
+        
+        // 保存用户已提交的姓名
+        userSubmittedNames = [currentParticipant.name];
+        saveUserSubmittedNames();
+        
+        // 保存项目数据
+        saveProjects();
+        
+        // 显示提交成功页面
+        wishFormSection.classList.add('hidden');
+        successSection.classList.remove('hidden');
+      });
+      
+      // 编辑心愿按钮点击事件
+      editWishBtn.addEventListener('click', () => {
+        wishForm.classList.remove('hidden');
+        editWishSection.classList.add('hidden');
+        wishInput.value = currentParticipant.wish;
+      });
+      
+      // 返回首页按钮点击事件
+      backToHomeBtn.addEventListener('click', () => {
+        window.location.href = 'index.html';
+      });
+      
+      // 修改心愿按钮点击事件
+      modifyWishBtn.addEventListener('click', () => {
+        successSection.classList.add('hidden');
+        wishFormSection.classList.remove('hidden');
+        wishForm.classList.remove('hidden');
+        editWishSection.classList.add('hidden');
+        wishInput.value = currentParticipant.wish;
+      });
+      
+      // 关闭提示模态框按钮点击事件
+      closeAlertBtn.addEventListener('click', () => {
+        alertModal.classList.add('hidden');
+      });
+    }
+
+    // 显示提示模态框
+    function showAlert(title, message, type = 'info') {
+      alertTitle.textContent = title;
+      alertMessage.textContent = message;
+      
+      // 设置图标和颜色
+      if (type === 'error') {
+        alertIcon.className = 'w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4';
+        alertIcon.innerHTML = '<i class="fa fa-exclamation-triangle text-red-500 text-2xl"></i>';
+      } else if (type === 'warning') {
+        alertIcon.className = 'w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mx-auto mb-4';
+        alertIcon.innerHTML = '<i class="fa fa-exclamation-circle text-yellow-500 text-2xl"></i>';
+      } else {
+        alertIcon.className = 'w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4';
+        alertIcon.innerHTML = '<i class="fa fa-info-circle text-blue-500 text-2xl"></i>';
+      }
+      
+      alertModal.classList.remove('hidden');
+    }
+
+    // 保存项目到本地存储
+    function saveProjects() {
+      localStorage.setItem('projects', JSON.stringify(projects));
+    }
+
+    // 从本地存储加载项目
+    function loadProjects() {
+      const storedProjects = localStorage.getItem('projects');
+      if (storedProjects) {
+        projects = JSON.parse(storedProjects);
+        
+        // 转换日期字符串为Date对象
+        projects.forEach(project => {
+          project.createdAt = new Date(project.createdAt);
+          project.deadline = new Date(project.deadline);
+          
+          project.participants.forEach(participant => {
+            if (participant.submittedAt) {
+              participant.submittedAt = new Date(participant.submittedAt);
+            }
+          });
+        });
+      }
+    }
+
+    // 保存用户已提交的姓名
+    function saveUserSubmittedNames() {
+      localStorage.setItem(`user_${currentUser.id}_submitted_names`, JSON.stringify(userSubmittedNames));
+    }
+
+    // 加载用户已提交的姓名
+    function loadUserSubmittedNames() {
+      const stored = localStorage.getItem(`user_${currentUser.id}_submitted_names`);
+      if (stored) {
+        userSubmittedNames = JSON.parse(stored);
+      }
+    }
+
+    // 格式化日期时间
+    function formatDateTime(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProjects();
+      initPage();
+    });
+  </script>
+</body>
+</html>

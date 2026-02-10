@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目详情 - 心愿收集</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF6B98',
+            secondary: '#6BB6FF',
+            accent: '#FFD166',
+            light: '#FFF5F8',
+            dark: '#4A4A4A'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 15px rgba(0, 0, 0, 0.05)',
+            'hover': '0 8px 25px rgba(0, 0, 0, 0.1)',
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #FF6B98 0%, #6BB6FF 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+      .btn-primary {
+        @apply bg-primary text-white font-medium py-2 px-4 rounded-full shadow-md hover:bg-opacity-90 transition-all duration-300;
+      }
+      .btn-secondary {
+        @apply bg-secondary text-white font-medium py-2 px-4 rounded-full shadow-md hover:bg-opacity-90 transition-all duration-300;
+      }
+      .btn-outline {
+        @apply border border-primary text-primary font-medium py-2 px-4 rounded-full hover:bg-primary hover:text-white transition-all duration-300;
+      }
+      .input-field {
+        @apply w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+      }
+      .card {
+        @apply bg-white rounded-xl shadow-card p-5 card-hover;
+      }
+      .badge {
+        @apply text-xs px-2 py-1 rounded-full;
+      }
+      .badge-success {
+        @apply bg-green-100 text-green-600;
+      }
+      .badge-pending {
+        @apply bg-gray-100 text-gray-600;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light min-h-screen">
+  <!-- 顶部导航栏 -->
+  <header class="gradient-bg text-white p-4 shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+      <div class="flex items-center">
+        <button id="backBtn" class="mr-4">
+          <i class="fa fa-arrow-left"></i>
+        </button>
+        <h1 class="text-xl font-bold">项目详情</h1>
+      </div>
+      <button id="editBtn" class="bg-white text-primary px-3 py-1 rounded-full text-sm font-medium shadow-md hover:bg-opacity-90 transition-all">
+        编辑
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto p-4">
+    <!-- 项目基本信息 -->
+    <section id="projectInfo" class="mt-4">
+      <div class="card">
+        <h2 id="projectName" class="text-xl font-bold text-dark mb-2">生日心愿收集</h2>
+        <div class="flex items-center mb-4">
+          <span id="statusBadge" class="badge bg-accent text-white mr-2">进行中</span>
+          <span id="deadline" class="text-sm text-gray-500">截止时间：2026-03-15</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="bg-light rounded-lg p-3">
+            <p class="text-sm text-gray-500">参与人数</p>
+            <p id="participantCount" class="text-lg font-bold text-dark">8人</p>
+          </div>
+          <div class="bg-light rounded-lg p-3">
+            <p class="text-sm text-gray-500">已提交心愿</p>
+            <p id="submittedCount" class="text-lg font-bold text-dark">3人</p>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <button id="shareBtn" class="btn-primary w-full flex justify-center items-center">
+            <i class="fa fa-share-alt mr-2"></i>分享给好友填写
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 参与人员列表 -->
+    <section id="participantList" class="mt-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-bold text-dark">参与人员</h2>
+        <button id="batchEditBtn" class="btn-outline text-sm py-1 px-3">
+          <i class="fa fa-edit mr-1"></i>批量编辑价位
+        </button>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-card overflow-hidden">
+        <div id="participantsContainer">
+          <!-- 参与人员列表将通过JavaScript动态生成 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 编辑项目模态框 -->
+  <div id="editProjectModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-dark">编辑项目</h2>
+        <button id="closeEditModalBtn" class="text-gray-400 hover:text-gray-600">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <form id="editProjectForm">
+        <div class="mb-4">
+          <label for="editProjectName" class="block text-gray-700 font-medium mb-2">项目名称</label>
+          <input type="text" id="editProjectName" class="input-field" placeholder="例如：生日心愿收集" required>
+        </div>
+        
+        <div class="mb-4">
+          <label for="editParticipants" class="block text-gray-700 font-medium mb-2">参与人员名单</label>
+          <textarea id="editParticipants" class="input-field" rows="3" placeholder="请输入参与人员姓名，每行一个" required></textarea>
+          <p class="text-xs text-gray-500 mt-1">注意：修改人员名单后，需要重新设置价位</p>
+        </div>
+        
+        <div class="mb-4">
+          <label for="editDefaultPriceLimit" class="block text-gray-700 font-medium mb-2">默认心愿奖品价位（元）</label>
+          <input type="number" id="editDefaultPriceLimit" class="input-field" placeholder="例如：200" required>
+          <p class="text-xs text-gray-500 mt-1">此价位将应用于所有参与人员，可在批量编辑中单独修改</p>
+        </div>
+        
+        <div class="mb-4">
+          <label for="editDeadline" class="block text-gray-700 font-medium mb-2">截止时间</label>
+          <input type="datetime-local" id="editDeadline" class="input-field" required>
+        </div>
+        
+        <div class="flex justify-end mt-6">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2 text-gray-600 mr-3">取消</button>
+          <button type="submit" class="btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 批量编辑价位模态框 -->
+  <div id="batchEditModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-dark">批量编辑价位</h2>
+        <button id="closeBatchEditModalBtn" class="text-gray-400 hover:text-gray-600">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <label for="batchPriceInput" class="block text-gray-700 font-medium">批量设置价位（元）</label>
+          <button id="applyAllBtn" class="text-sm text-primary hover:text-primary-dark">应用到全部</button>
+        </div>
+        <input type="number" id="batchPriceInput" class="input-field" placeholder="例如：200">
+      </div>
+      
+      <div id="priceEditContainer" class="space-y-3 mb-6">
+        <!-- 价位编辑列表将通过JavaScript动态生成 -->
+      </div>
+      
+      <div class="flex justify-end mt-6">
+        <button type="button" id="cancelBatchEditBtn" class="px-4 py-2 text-gray-600 mr-3">取消</button>
+        <button type="button" id="saveBatchEditBtn" class="btn-primary">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享提示模态框 -->
+  <div id="shareModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4 text-center">
+      <div class="mb-4">
+        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/96f99e8eedea46ef8d239e98642c633a~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260210182604083FF33003BCCC28CF4B&rrcfp=f06b921b&x-expires=1773311198&x-signature=sFNoxgPk%2BFhUSNZLE39ITt7o120%3D" alt="心愿收集" class="w-24 h-24 mx-auto">
+      </div>
+      
+      <h3 class="text-lg font-bold text-dark mb-2">分享项目</h3>
+      <p class="text-gray-500 mb-4">请选择分享方式</p>
+      
+      <div class="flex justify-center space-x-6 mb-6">
+        <button class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white mb-2">
+            <i class="fa fa-wechat text-xl"></i>
+          </div>
+          <span class="text-sm text-gray-600">微信好友</span>
+        </button>
+        
+        <button class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white mb-2">
+            <i class="fa fa-users text-xl"></i>
+          </div>
+          <span class="text-sm text-gray-600">微信群</span>
+        </button>
+        
+        <button class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white mb-2">
+            <i class="fa fa-link text-xl"></i>
+          </div>
+          <span class="text-sm text-gray-600">复制链接</span>
+        </button>
+      </div>
+      
+      <button id="closeShareModalBtn" class="btn-outline w-full">取消</button>
+    </div>
+  </div>
+
+  <script>
+    // 模拟数据存储
+    let projects = [
+      {
+        id: '1',
+        name: '生日心愿收集',
+        creator: 'user1',
+        createdAt: new Date('2026-02-01'),
+        deadline: new Date('2026-03-15'),
+        participants: [
+          { id: 'p1', name: '张三', priceLimit: 200, wish: '', submitted: false },
+          { id: 'p2', name: '李四', priceLimit: 200, wish: '想要一本编程书籍', submitted: true },
+          { id: 'p3', name: '王五', priceLimit: 200, wish: '', submitted: false },
+          { id: 'p4', name: '赵六', priceLimit: 200, wish: '想要一个新耳机', submitted: true },
+          { id: 'p5', name: '钱七', priceLimit: 200, wish: '', submitted: false },
+          { id: 'p6', name: '孙八', priceLimit: 200, wish: '想要一张电影票', submitted: true },
+          { id: 'p7', name: '周九', priceLimit: 200, wish: '', submitted: false },
+          { id: 'p8', name: '吴十', priceLimit: 200, wish: '', submitted: false }
+        ],
+        sharedUrl: '#'
+      },
+      {
+        id: '2',
+        name: '圣诞节礼物交换',
+        creator: 'user1',
+        createdAt: new Date('2026-02-05'),
+        deadline: new Date('2026-12-20'),
+        participants: [
+          { id: 'p9', name: '小明', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p10', name: '小红', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p11', name: '小刚', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p12', name: '小丽', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p13', name: '小华', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p14', name: '小美', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p15', name: '小强', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p16', name: '小芳', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p17', name: '小伟', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p18', name: '小丽', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p19', name: '小杰', priceLimit: 300, wish: '', submitted: false },
+          { id: 'p20', name: '小静', priceLimit: 300, wish: '', submitted: false }
+        ],
+        sharedUrl: '#'
+      }
+    ];
+
+    // 当前用户
+    const currentUser = {
+      id: 'user1',
+      name: '当前用户'
+    };
+
+    // 当前项目
+    let currentProject = null;
+
+    // DOM 元素
+    const backBtn = document.getElementById('backBtn');
+    const editBtn = document.getElementById('editBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const projectNameEl = document.getElementById('projectName');
+    const statusBadgeEl = document.getElementById('statusBadge');
+    const deadlineEl = document.getElementById('deadline');
+    const participantCountEl = document.getElementById('participantCount');
+    const submittedCountEl = document.getElementById('submittedCount');
+    const participantsContainer = document.getElementById('participantsContainer');
+    
+    const editProjectModal = document.getElementById('editProjectModal');
+    const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const editProjectForm = document.getElementById('editProjectForm');
+    
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+
+    // 获取URL参数
+    function getUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        id: params.get('id')
+      };
+    }
+
+    // 初始化页面
+    function initPage() {
+      const params = getUrlParams();
+      if (!params.id) {
+        alert('项目ID不存在');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // 查找项目
+      currentProject = projects.find(p => p.id === params.id);
+      if (!currentProject) {
+        alert('项目不存在');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // 渲染项目信息
+      renderProjectInfo();
+      
+      // 渲染参与人员列表
+      renderParticipants();
+      
+      // 设置事件监听器
+      setupEventListeners();
+    }
+
+    // 渲染项目信息
+    function renderProjectInfo() {
+      projectNameEl.textContent = currentProject.name;
+      
+      const isActive = new Date(currentProject.deadline) > new Date();
+      statusBadgeEl.textContent = isActive ? '进行中' : '已结束';
+      statusBadgeEl.className = `badge ${isActive ? 'bg-accent text-white' : 'bg-gray-200 text-gray-600'}`;
+      
+      deadlineEl.textContent = `截止时间：${formatDate(currentProject.deadline)}`;
+      
+      participantCountEl.textContent = `${currentProject.participants.length}人`;
+      
+      const submittedCount = currentProject.participants.filter(p => p.submitted).length;
+      submittedCountEl.textContent = `${submittedCount}人`;
+    }
+
+    // 渲染参与人员列表
+    function renderParticipants() {
+      participantsContainer.innerHTML = '';
+      
+      currentProject.participants.forEach((participant, index) => {
+        const row = document.createElement('div');
+        row.className = `flex justify-between items-center p-4 ${index % 2 === 0 ? 'bg-white' : 'bg-light'}`;
+        
+        row.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-8 h-8 rounded-full bg-primary bg-opacity-20 flex items-center justify-center text-primary mr-3">
+              ${participant.name.charAt(0)}
+            </div>
+            <div>
+              <p class="font-medium text-dark">${participant.name}</p>
+              <p class="text-xs text-gray-500">价位限制：¥${participant.priceLimit}</p>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <span class="badge ${participant.submitted ? 'badge-success' : 'badge-pending'} mr-2">
+              ${participant.submitted ? '已提交' : '待提交'}
+            </span>
+            ${participant.submitted ? `
+              <button class="text-secondary hover:text-primary transition-colors view-wish-btn" data-id="${participant.id}">
+                <i class="fa fa-eye"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+        
+        participantsContainer.appendChild(row);
+        
+        // 添加查看心愿事件
+        if (participant.submitted) {
+          row.querySelector('.view-wish-btn').addEventListener('click', () => {
+            showWishDetail(participant);
+          });
+        }
+      });
+    }
+
+    // 渲染批量编辑价位界面
+    function renderBatchPriceEdit() {
+      const container = document.getElementById('priceEditContainer');
+      container.innerHTML = '';
+      
+      currentProject.participants.forEach(participant => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center">
+            <div class="w-8 h-8 rounded-full bg-primary bg-opacity-20 flex items-center justify-center text-primary mr-3">
+              ${participant.name.charAt(0)}
+            </div>
+            <span class="font-medium text-dark">${participant.name}</span>
+          </div>
+          <div class="w-24">
+            <input type="number" class="input-field price-input" value="${participant.priceLimit}" data-id="${participant.id}">
+          </div>
+        `;
+        
+        container.appendChild(row);
+      });
+    }
+
+    // 显示心愿详情
+    function showWishDetail(participant) {
+      alert(`${participant.name}的心愿：${participant.wish}`);
+    }
+
+    // 设置事件监听器
+    function setupEventListeners() {
+      // 返回按钮点击事件
+      backBtn.addEventListener('click', () => {
+        window.location.href = 'index.html';
+      });
+      
+      // 编辑按钮点击事件
+      editBtn.addEventListener('click', () => {
+        // 填充表单数据
+        document.getElementById('editProjectName').value = currentProject.name;
+        document.getElementById('editParticipants').value = currentProject.participants.map(p => p.name).join('\n');
+        document.getElementById('editDefaultPriceLimit').value = currentProject.participants[0].priceLimit;
+        
+        // 设置截止时间
+        const deadlineInput = document.getElementById('editDeadline');
+        const deadline = new Date(currentProject.deadline);
+        const year = deadline.getFullYear();
+        const month = String(deadline.getMonth() + 1).padStart(2, '0');
+        const day = String(deadline.getDate()).padStart(2, '0');
+        const hours = String(deadline.getHours()).padStart(2, '0');
+        const minutes = String(deadline.getMinutes()).padStart(2, '0');
+        deadlineInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        
+        // 显示模态框
+        editProjectModal.classList.remove('hidden');
+      });
+      
+      // 批量编辑按钮点击事件
+      document.getElementById('batchEditBtn').addEventListener('click', () => {
+        // 渲染批量编辑界面
+        renderBatchPriceEdit();
+        
+        // 显示模态框
+        document.getElementById('batchEditModal').classList.remove('hidden');
+      });
+      
+      // 关闭编辑模态框按钮点击事件
+      closeEditModalBtn.addEventListener('click', () => {
+        editProjectModal.classList.add('hidden');
+      });
+      
+      // 取消编辑按钮点击事件
+      cancelEditBtn.addEventListener('click', () => {
+        editProjectModal.classList.add('hidden');
+      });
+      
+      // 点击编辑模态框外部关闭
+      editProjectModal.addEventListener('click', (e) => {
+        if (e.target === editProjectModal) {
+          editProjectModal.classList.add('hidden');
+        }
+      });
+      
+      // 编辑项目表单提交事件
+      editProjectForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const projectName = document.getElementById('editProjectName').value;
+        const participantsText = document.getElementById('editParticipants').value;
+        const defaultPriceLimit = parseInt(document.getElementById('editDefaultPriceLimit').value);
+        const deadline = new Date(document.getElementById('editDeadline').value);
+        
+        // 解析参与人员名单
+        const participantNames = participantsText.split('\n')
+          .map(name => name.trim())
+          .filter(name => name !== '');
+        
+        // 更新项目信息
+        currentProject.name = projectName;
+        currentProject.deadline = deadline;
+        
+        // 更新参与人员
+        const existingParticipants = currentProject.participants;
+        const newParticipants = participantNames.map((name, index) => {
+          // 查找是否已存在该参与人员
+          const existing = existingParticipants.find(p => p.name === name);
+          if (existing) {
+            return {
+              ...existing,
+              priceLimit: defaultPriceLimit
+            };
+          } else {
+            return {
+              id: `p${Date.now()}-${index}`,
+              name: name,
+              priceLimit: defaultPriceLimit,
+              wish: '',
+              submitted: false
+            };
+          }
+        });
+        
+        currentProject.participants = newParticipants;
+        
+        // 保存到本地存储
+        saveProjects();
+        
+        // 关闭模态框
+        editProjectModal.classList.add('hidden');
+        
+        // 重新渲染页面
+        renderProjectInfo();
+        renderParticipants();
+        
+        // 显示成功提示
+        alert('项目更新成功！');
+      });
+      
+      // 批量编辑相关事件
+      document.getElementById('closeBatchEditModalBtn').addEventListener('click', () => {
+        document.getElementById('batchEditModal').classList.add('hidden');
+      });
+      
+      document.getElementById('cancelBatchEditBtn').addEventListener('click', () => {
+        document.getElementById('batchEditModal').classList.add('hidden');
+      });
+      
+      document.getElementById('applyAllBtn').addEventListener('click', () => {
+        const batchPrice = document.getElementById('batchPriceInput').value;
+        if (!batchPrice) return;
+        
+        const priceInputs = document.querySelectorAll('.price-input');
+        priceInputs.forEach(input => {
+          input.value = batchPrice;
+        });
+      });
+      
+      document.getElementById('saveBatchEditBtn').addEventListener('click', () => {
+        const priceInputs = document.querySelectorAll('.price-input');
+        let hasChanges = false;
+        
+        priceInputs.forEach(input => {
+          const participantId = input.dataset.id;
+          const newPrice = parseInt(input.value);
+          
+          if (!isNaN(newPrice)) {
+            const participant = currentProject.participants.find(p => p.id === participantId);
+            if (participant && participant.priceLimit !== newPrice) {
+              participant.priceLimit = newPrice;
+              hasChanges = true;
+            }
+          }
+        });
+        
+        if (hasChanges) {
+          // 保存到本地存储
+          saveProjects();
+          
+          // 关闭模态框
+          document.getElementById('batchEditModal').classList.add('hidden');
+          
+          // 重新渲染页面
+          renderParticipants();
+          
+          // 显示成功提示
+          alert('价位更新成功！');
+        } else {
+          document.getElementById('batchEditModal').classList.add('hidden');
+        }
+      });
+      
+      // 分享按钮点击事件
+      shareBtn.addEventListener('click', () => {
+        shareModal.classList.remove('hidden');
+      });
+      
+      // 关闭分享模态框按钮点击事件
+      closeShareModalBtn.addEventListener('click', () => {
+        shareModal.classList.add('hidden');
+      });
+      
+      // 点击分享模态框外部关闭
+      shareModal.addEventListener('click', (e) => {
+        if (e.target === shareModal) {
+          shareModal.classList.add('hidden');
+        }
+      });
+    }
+
+    // 保存项目到本地存储
+    function saveProjects() {
+      localStorage.setItem('projects', JSON.stringify(projects));
+    }
+
+    // 从本地存储加载项目
+    function loadProjects() {
+      const storedProjects = localStorage.getItem('projects');
+      if (storedProjects) {
+        projects = JSON.parse(storedProjects);
+        
+        // 转换日期字符串为Date对象
+        projects.forEach(project => {
+          project.createdAt = new Date(project.createdAt);
+          project.deadline = new Date(project.deadline);
+        });
+      }
+    }
+
+    // 格式化日期
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProjects();
+      initPage();
+    });
+  </script>
+</body>
+</html>
